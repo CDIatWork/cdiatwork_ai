@@ -1188,7 +1188,7 @@ sondern auch für die Auswahl der genutzten Funktionalitäten von Komponentenmod
 Rezept-, Reise- oder Geschenk-Ideen einfach verwalten lassen. Darüber hinaus können Ideen gesucht und kopiert (geforked) werden.
 Das ermöglicht die Abwandlung und Weiterentwicklung bestehender Ideen.<br /> <p style="margin:0 !important; line-height:normal !important;">&nbsp;</p> Bitte beachten Sie, dass die Beispielapplikation kein Referenzdesign einer typischen CDI-Applikation darstellen soll.
 Stattdessen werden alle Grundkonzepte von CDI sowie Funktionalitäten von CDI-Erweiterungen anhand konkreter Anwendungsfälle
-illustriert. Selbstverständlich können einige dieser Anwendungsfälle auch ohne CDI umgesetzt werden.
+illustriert. Die Applikation ist zudem bewusst vereinfacht: Aspekte wie Sicherheit, Fehlerbehandlung und Betrieb werden nur so weit umgesetzt, wie es für das jeweilige Konzept erforderlich ist. Der Code sollte daher nicht 1:1 in produktiven Applikationen verwendet werden. Selbstverständlich können einige dieser Anwendungsfälle auch ohne CDI umgesetzt werden.
 Auch mit CDI bedeutet die Verfügbarkeit einer Funktionalität nicht, dass sie um jeden Preis verwendet werden muss.<br /> <p style="margin:0 !important; line-height:normal !important;">&nbsp;</p> Im ersten Teil des Buches konzentrieren wir uns auf das Backend der Applikation.
 Anfänglich wird der Backend-Code keine Abhängigkeiten zu anderen Java-EE-Spezifikationen wie beispielsweise JPA haben.
 Dadurch können wir uns voll und ganz auf die CDI-Konzepte konzentrieren.
@@ -9586,7 +9586,7 @@ Hätten wir beispielsweise eine JavaScript Applikation, die im Browser ausgefüh
 dann wäre eine zusätzliche Absicherung wie beispielsweise HTTPS statt HTTP ratsam.
 Da wir für das  <span class='latex-textit'>IdeaFork</span> -UI bei JSF bleiben, ist dies nicht zwingend für die ganze Applikation erforderlich.
 Vor allem, wenn nach außen nur der Server, auf dem das  <span class='latex-textit'>IdeaFork</span> -UI deployed wird, erreichbar ist.
-<div class="tip"><b>Tipp: </b>Die manuelle JWT-Verarbeitung in <span class='latex-textit'>IdeaForkMicro</span> ist bewusst vereinfacht, um das Konzept zu veranschaulichen. MicroProfile JWT standardisiert Token-Propagation, -Validierung und -Extraktion. In Quarkus (Kapitel <a href='#!idx:/quarkus.html:10.6'>10.6</a>) wird der <span class='latex-texttt'>JsonWebToken</span> automatisch aus dem HTTP-Header extrahiert und als CDI-Bean injiziert &mdash; der manuelle <span class='latex-texttt'>IdentityHolder</span>-Code entfällt komplett.</div>
+<div class="tip"><b>Tipp: </b>Die manuelle JWT-Verarbeitung in <span class='latex-textit'>IdeaForkMicro</span> ist bewusst vereinfacht, um das Konzept zu veranschaulichen. Insbesondere ist das JWT-Secret Teil der Build-Konfiguration (<span class='latex-texttt'>pom.xml</span>) und die Backend-Services dürfen nicht von außen erreichbar sein. MicroProfile JWT standardisiert Token-Propagation, -Validierung und -Extraktion. In Quarkus (Kapitel <a href='#!idx:/quarkus.html:10.6'>10.6</a>) wird der <span class='latex-texttt'>JsonWebToken</span> automatisch aus dem HTTP-Header extrahiert und als CDI-Bean injiziert &mdash; der manuelle <span class='latex-texttt'>IdentityHolder</span>-Code entfällt komplett.</div>
 Nach diesem kurzen JWT-Exkurs sieht es danach aus, als wäre  <span class='latex-textit'>IdeaForkMicro</span>  komplexer als  <span class='latex-textit'>IdeaForkLite</span> ,
 da wir uns in  <span class='latex-textit'>IdeaForkLite</span>  beispielsweise um keine Token kümmern mussten.
 Dies ist eine der Konsequenzen bei der Aufteilung in modulare Services und
@@ -14956,6 +14956,151 @@ Die vollständige Migrations-Checkliste für <span class='latex-textit'>IdeaFork
       }
     })();
     
+  </script>
+
+  <!-- usage notes: always visible hint (bottom right), click shows the disclaimer, can be minimized to the (i) -->
+  <style>
+    .usage-notes {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.4rem;
+      max-width: calc(100vw - 2rem);
+      font-size: 0.8rem;
+    }
+    .usage-notes__bar {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .usage-notes__toggle,
+    .usage-notes__minimize {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      color: #856404;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.15);
+    }
+    .usage-notes__toggle {
+      border-radius: 999px;
+      padding: 0.25em 0.8em;
+    }
+    .usage-notes__minimize {
+      border-radius: 50%;
+      width: 1.6em;
+      height: 1.6em;
+      padding: 0;
+      line-height: 1;
+    }
+    .usage-notes__toggle:hover,
+    .usage-notes__toggle:focus-visible,
+    .usage-notes__minimize:hover,
+    .usage-notes__minimize:focus-visible {
+      background: #ffe8a1;
+      outline: 2px solid #856404;
+      outline-offset: 2px;
+    }
+    .usage-notes--minimized .usage-notes__toggle {
+      border-radius: 50%;
+      width: 1.9em;
+      height: 1.9em;
+      padding: 0;
+    }
+    .usage-notes--minimized .usage-notes__label,
+    .usage-notes--minimized .usage-notes__minimize {
+      display: none;
+    }
+    .usage-notes__panel {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 8px;
+      color: #856404;
+      padding: 0.75em 1em;
+      width: 24rem;
+      max-width: 100%;
+      max-height: 60vh;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+    }
+    .usage-notes__panel[hidden] {
+      display: none;
+    }
+    @media print {
+      .usage-notes {
+        display: none !important;
+      }
+    }
+  </style>
+  <div class="usage-notes">
+    <div class="usage-notes__panel" id="usage-notes-panel" role="region" aria-label="Hinweise zur Nutzung" hidden>
+      <strong>Hinweis:</strong> Die Beispielapplikationen (IdeaFork, IdeaForkLite, IdeaForkMicro) sowie sämtlicher weiterer Code zu diesem Buch veranschaulichen die in diesem Buch beschriebenen Konzepte anhand konkreter Anwendungsfälle. Sie sind bewusst vereinfacht und sollen kein Referenzdesign einer typischen CDI-Applikation darstellen. Themen wie Sicherheit, Fehlerbehandlung und Betrieb werden nur so weit behandelt, wie es das jeweilige Konzept erfordert &mdash; beispielsweise sind Secrets Teil der Build-Konfiguration und nicht jeder Endpunkt prüft Berechtigungen. Der Code sollte daher nicht 1:1 in produktiven Applikationen verwendet werden. Teile dieser Website sowie die Demo-Applikationen wurden von Claude (AI built by Anthropic) ohne Review durch den Originalautor generiert. Die Nutzung der Inhalte erfolgt auf eigene Verantwortung.
+    </div>
+    <div class="usage-notes__bar">
+      <button type="button" class="usage-notes__toggle" aria-expanded="false" aria-controls="usage-notes-panel" aria-label="Hinweise zur Nutzung" title="Hinweise zur Nutzung"><span aria-hidden="true">&#9432;</span><span class="usage-notes__label" aria-hidden="true"> Hinweise zur Nutzung</span></button>
+      <button type="button" class="usage-notes__minimize" aria-label="Hinweise zur Nutzung minimieren" title="Hinweise zur Nutzung minimieren"><span aria-hidden="true">&rsaquo;</span></button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var STORAGE_KEY = 'cdiatwork.usageNotes.minimized';
+      var root = document.querySelector('.usage-notes');
+      var toggle = root.querySelector('.usage-notes__toggle');
+      var minimize = root.querySelector('.usage-notes__minimize');
+      var panel = root.querySelector('.usage-notes__panel');
+
+      function setOpen(open) {
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+      }
+
+      function setMinimized(minimized) {
+        root.classList.toggle('usage-notes--minimized', minimized);
+        try {
+          localStorage.setItem(STORAGE_KEY, String(minimized));
+        } catch (e) {
+          // storage not available (e.g. privacy settings) - the state is just not remembered
+        }
+      }
+
+      try {
+        root.classList.toggle('usage-notes--minimized', localStorage.getItem(STORAGE_KEY) === 'true');
+      } catch (e) {
+        // storage not available - start with the label
+      }
+
+      toggle.addEventListener('click', function () {
+        if (root.classList.contains('usage-notes--minimized')) {
+          setMinimized(false);
+          setOpen(true);
+        } else {
+          setOpen(panel.hidden);
+        }
+      });
+      minimize.addEventListener('click', function () {
+        setOpen(false);
+        setMinimized(true);
+        toggle.focus();
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !panel.hidden) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+      document.addEventListener('click', function (event) {
+        if (!panel.hidden && !root.contains(event.target)) {
+          setOpen(false);
+        }
+      });
+    })();
   </script>
 </body>
 </html>

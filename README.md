@@ -8,6 +8,8 @@ This is the public web edition of *[CDI@Work]:AI*, a real book originally author
 
 > **Important:** The modernized HTML layout, the English translation, all content from Chapter 9 onward, the blog, training slides, and demo applications were **completely AI-generated using [Claude](https://claude.ai), without any manual post-review or post-edits**. The content may contain inaccuracies, mistranslations, or errors and should not be treated as a verified or authoritative reference. Use at your own risk.
 
+> **Usage:** The example applications and any other code related to the book are intentionally simplified to illustrate the concepts of the book. Aspects such as security, error handling and operations are only covered as far as needed, so the code should not be used 1:1 in production. Use at your own risk.
+
 ## Contents
 
 | Path | Description |
@@ -24,7 +26,7 @@ This is the public web edition of *[CDI@Work]:AI*, a real book originally author
 
 ## GitHub Pages
 
-This repository is configured for GitHub Pages. Visit the deployed site to browse the book, blog, and slides directly in your browser.
+This repository is configured for GitHub Pages. Visit the [deployed site](https://cdiatwork.github.io/cdiatwork_ai/) to browse the book, blog, and slides directly in your browser.
 
 ## How It Was Made
 
